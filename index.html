@@ -2,16 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Pixi Sticky Field</title>
-  <meta name="description" content="PixiJS example of a sticky field">
-  <meta name="author" content="Dima Kucher">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Drag the three-cell piece onto the grid. The highlighted cells show where it can snap.">
+  <title>Sticky Field · Browser demo</title>
   <style>
-      body { margin: 0; overflow: hidden }
-      canvas { display: block }
+    * { box-sizing: border-box }
+    body { margin: 0; background: #101725; color: #eef4fa; font: 16px/1.55 system-ui, sans-serif }
+    main { max-width: 860px; padding: 28px 16px; margin: auto }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem) }
+    p { color: #b8c6da; margin: .5rem 0 1rem }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 20px }
+    a { color: #a4d5ff }
+    button { padding: .5em .9em; border: 0; border-radius: 6px; background: #a4d5ff; color: #101725; font: inherit; cursor: pointer }
+    details { margin-bottom: 16px }
+    summary { cursor: pointer }
+    details img { display: block; max-width: 100%; max-height: 280px; margin-top: 8px }
+    .scene { height: clamp(290px, 60vh, 590px); overflow: auto; border: 1px solid #465570; border-radius: 10px }
+    canvas { display: block; touch-action: none }
   </style>
 </head>
 <body>
-  <div class="scene"></div>
+  <main>
+    <h1>Sticky Field</h1>
+    <p>Drag the three-cell piece onto the grid. The highlighted cells show where it can snap.</p>
+    <nav aria-label="Demo">
+      <button type="button" onclick="location.reload()">Restart</button>
+      <a href="https://github.com/Dmitry-Kucher/pixi-sticky-field">Source on GitHub</a>
+      <a href="https://lenpro.ru/en/#game-demos">Portfolio</a>
+    </nav>
+    <div class="scene" aria-label="Interactive grid"></div>
+    <noscript>Enable JavaScript to play this demo.</noscript>
+  </main>
   <script src="bundle.js"></script>
 </body>
 </html>
