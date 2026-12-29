@@ -8,8 +8,9 @@ import Field from './objects/Field';
 
 const debugMode = false;
 
+const scene = document.querySelector('.scene');
 const app = new Application({
-  resizeTo: window,
+  resizeTo: scene,
 });
 
 const { renderer } = app;
@@ -132,75 +133,56 @@ if (debugMode) {
 
   Render.run(render);
 } else {
-  document.querySelector('.scene').appendChild(app.view);
+  scene.appendChild(app.view);
 }
 
 const canvasMouse = Mouse.create(document.querySelector('.scene canvas'));
 const mouseConstraint = MouseConstraint.create(engine, {
-  canvasMouse,
+  mouse: canvasMouse,
 });
 
 const hoveredSpriteIdList = [];
 
-function onMouseMoveEvent(event) {
-  const { body, constraint } = event.source;
-  if (!body || !body.isMovable) {
-    return;
-  }
-  const { parts } = body;
-  if (parts.length > 0) {
-    const hoveredList = [];
-    parts.forEach((part, index) => {
-      // skip the first part, it's the body itself.
-      if (index === 0) return;
-      const { position } = part;
-      const queryPosition = Query.point(fieldPhysicalBodies, position);
-      if (queryPosition.length > 0) {
-        part.hoveredBodyId = queryPosition[0].id;
-        hoveredList.push(queryPosition[0]);
-      }
-    });
-    if (hoveredSpriteIdList.length) {
-      hoveredSpriteIdList.forEach((id) => {
-        fieldSprites[id].alpha = 1;
-      });
-      hoveredSpriteIdList.length = 0;
+function updateHighlight(cells) {
+  hoveredSpriteIdList.forEach((id) => {
+    fieldSprites[id].alpha = 1;
+  });
+  hoveredSpriteIdList.length = 0;
+  cells.forEach((cellBody) => {
+    if (cellBody) {
+      hoveredSpriteIdList.push(cellBody.id);
+      fieldSprites[cellBody.id].alpha = 0.65;
     }
-    if (hoveredList.length !== 0) {
-      hoveredList.forEach((hovered) => {
-        hoveredSpriteIdList.push(hovered.id);
-        fieldSprites[hovered.id].alpha = 0.8;
-      });
-    }
-  }
-  const { mouse } = event;
-  // use offset to prevent the mouse from being locked to the center of the body
-  const offset = constraint.pointB;
-  const newPosition = {
-    x: mouse.position.x - offset.x,
-    y: mouse.position.y - offset.y,
-  };
-
-  Body.setPosition(body, newPosition);
+  });
 }
 
-function moveToHoveredField(event) {
-  const { body } = event;
-  if (!body || !body.isMovable) {
-    return;
-  }
+function cellsUnder(body) {
+  return body.parts.slice(1).map((part) => Query.point(fieldPhysicalBodies, part.position)[0]);
+}
 
-  const { parts } = body;
+function onMouseMoveEvent(event) {
+  const { body, constraint } = event.source;
+  if (!body || !body.isMovable) return;
 
-  if (parts.length === hoveredSpriteIdList.length + 1) {
-    parts.forEach((part) => {
-      const { hoveredBodyId } = part;
-      if (hoveredBodyId) {
-        const hoveredField = fieldPhysicalBodies.find((obj) => obj.id === hoveredBodyId);
-        Body.setPosition(part, hoveredField.position);
-      }
+  Body.setPosition(body, {
+    x: event.mouse.position.x - constraint.pointB.x,
+    y: event.mouse.position.y - constraint.pointB.y,
+  });
+  updateHighlight(cellsUnder(body));
+}
+
+function moveToHoveredField({ body }) {
+  if (!body || !body.isMovable) return;
+  const cells = cellsUnder(body);
+  if (cells.every(Boolean) && new Set(cells).size === cells.length) {
+    const { position } = body.parts[1];
+    Body.setPosition(body, {
+      x: body.position.x + cells[0].position.x - position.x,
+      y: body.position.y + cells[0].position.y - position.y,
     });
   }
+  Body.setVelocity(body, { x: 0, y: 0 });
+  updateHighlight([]);
 }
 
 Events.on(mouseConstraint, 'mousemove', onMouseMoveEvent);
